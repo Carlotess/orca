@@ -50,6 +50,17 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
     ]
   },
   {
+    path: ['bot', 'needs-you'],
+    summary:
+      "Every bot's open Needs you items on this computer, with each question and its options",
+    usage: 'orca bot needs-you [--json]',
+    allowedFlags: [...GLOBAL_FLAGS],
+    notes: [
+      ...BOT_NOTES,
+      'Read-only, across every bot on this computer; a panel outside Orca can poll it to show a Needs you badge per bot. Up to 100 open items per bot.'
+    ]
+  },
+  {
     path: ['bot', 'chats'],
     summary:
       "List a bot's chats: each one's id, title, last activity, and what it was last asked and said",
