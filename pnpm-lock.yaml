@@ -256,6 +256,9 @@ importers:
       iconv-lite:
         specifier: 0.7.3
         version: 0.7.3
+      jpeg-js:
+        specifier: ^0.4.4
+        version: 0.4.4
       jschardet:
         specifier: 3.1.4
         version: 3.1.4
@@ -265,6 +268,9 @@ importers:
       node-pty:
         specifier: ^1.1.0
         version: 1.1.0(patch_hash=a5d433185680c215bb202e9778b140b8ff7a8d55d1a156cb075ca74db7989f73)
+      pngjs:
+        specifier: ^7.0.0
+        version: 7.0.0
       proper-lockfile:
         specifier: 4.1.2
         version: 4.1.2
@@ -611,9 +617,6 @@ importers:
       playwright-core:
         specifier: 1.64.1
         version: 1.64.1(electron@45.6.1(supports-color@7.2.0))
-      pngjs:
-        specifier: ^7.0.0
-        version: 7.0.0
       posthog-node:
         specifier: ^5.52.5
         version: 5.52.5
