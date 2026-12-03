@@ -18,6 +18,7 @@ import { BotAvatar } from './BotAvatar'
 import { FOLD_TOGGLE_CLASS } from './BotChatRowControls'
 import { botRowLineAge, BotRowLineView } from './BotRowActivityLine'
 import { BotRowMenuFooter, BotRowMenuItems } from './BotRowContextMenu'
+import { BotRowNeedsYouBadge } from './BotRowNeedsYouBadge'
 import { BotSidebarRow } from './BotSidebarRow'
 import { revealBotHome } from './BotHoverNeedsYou'
 import { BotHoverDetails, useBotRowDetails } from './BotHoverDetails'
@@ -103,6 +104,7 @@ export function BotRow({
           throw new Error(botErrorMessage(error))
         }
       }}
+      nameBadge={offline ? null : <BotRowNeedsYouBadge bot={bot} />}
       age={age}
       line={
         // Time by the name, Up next count under it; both end where the fold strip starts.
