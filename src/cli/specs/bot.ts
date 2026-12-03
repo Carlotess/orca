@@ -49,6 +49,17 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
     ]
   },
   {
+    path: ['bot', 'set-picture'],
+    summary: "Set a bot's picture from a local image file",
+    usage: 'orca bot set-picture --bot <name> --file <path> [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'bot', 'file'],
+    notes: [
+      ...BOT_NOTES,
+      'The file (PNG or JPEG, up to 10 MB) is read from this computer, center-cropped square and scaled to 512 px, the same as a picture dropped on the bot card. WebP is not decoded yet.',
+      'bots.avatar.upload runs with workspace permission, so any bot on this computer may set any other bot’s picture; this command does not change that.'
+    ]
+  },
+  {
     path: ['bot', 'chats'],
     summary:
       "List a bot's chats: each one's id, title, last activity, and what it was last asked and said",
