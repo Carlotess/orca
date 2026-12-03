@@ -45,6 +45,8 @@ export type BotSidebarRowProps = {
   onRename: (name: string) => Promise<void>
   beginRename?: boolean
   onBeginRenameConsumed?: () => void
+  /** A mark right after the name, such as a count. */
+  nameBadge?: React.ReactNode
   /** How long ago its newest line happened. */
   age: string | null
   /** The second line, under the name. */
@@ -106,6 +108,7 @@ export function BotSidebarRow({
   onRename,
   beginRename = false,
   onBeginRenameConsumed,
+  nameBadge = null,
   age,
   line,
   trailing = null,
@@ -204,6 +207,7 @@ export function BotSidebarRow({
                       }}
                     />
                     {nameMark}
+                    {nameBadge}
                     <WorktreeCardNotificationsMutedBadge worktreeId={workspaceId} />
                     {age ? (
                       <span className="ml-auto shrink-0 text-3xs leading-none text-muted-foreground tabular-nums">

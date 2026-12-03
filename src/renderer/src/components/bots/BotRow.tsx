@@ -30,6 +30,7 @@ import { BotAvatar } from './BotAvatar'
 import { FOLD_TOGGLE_CLASS } from './BotChatRowControls'
 import { botRowLineAge, BotRowLineView } from './BotRowActivityLine'
 import { BotRowMenuFooter, BotRowMenuItems } from './BotRowContextMenu'
+import { BotRowNeedsYouBadge } from './BotRowNeedsYouBadge'
 import { BotSidebarRow } from './BotSidebarRow'
 import { revealBotHome } from './BotHoverNeedsYou'
 import { BotHoverDetails, useBotRowDetails } from './BotHoverDetails'
@@ -109,6 +110,7 @@ export function BotRow({
         avatar={<BotAvatar bot={bot} className="size-8 rounded-md text-sm" />}
         name={bot.name}
         nameMark={shareLine ? <BotShareMark line={shareLine} /> : null}
+        nameBadge={offline ? null : <BotRowNeedsYouBadge bot={bot} />}
         workspaceId={workspaceId}
         hostId={bot.hostId}
         status={offline ? null : status}
