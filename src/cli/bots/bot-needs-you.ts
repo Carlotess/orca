@@ -28,7 +28,9 @@ export const BOT_NEEDS_YOU_HANDLERS: Record<string, CommandHandler> = {
           items: perBot[index]!.result.items
         }))
         .filter((entry) => entry.items.length > 0),
-      total: perBot.reduce((sum, response) => sum + response.result.items.length, 0)
+      total: perBot.reduce((sum, response) => sum + response.result.items.length, 0),
+      // The exact count per status, so a bot past the page cap still says it has more.
+      truncated: perBot.some(({ result }) => (result.counts.needs_you ?? 0) > result.items.length)
     }
     printResult(
       { id: botsResponse.id, ok: true, result: view, _meta: botsResponse._meta },

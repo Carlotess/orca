@@ -28,7 +28,12 @@ export type BotNeedsYouEntry = {
   items: BotItem[]
 }
 
-export type BotNeedsYouView = { bots: BotNeedsYouEntry[]; total: number }
+export type BotNeedsYouView = {
+  bots: BotNeedsYouEntry[]
+  total: number
+  /** A bot had more needs-you items than the page cap, so `total` undercounts them. */
+  truncated: boolean
+}
 
 function avatarWords(avatar: BotNeedsYouAvatar): string {
   switch (avatar.kind) {
@@ -56,8 +61,11 @@ function decisionLines(item: BotItem): string[] {
 function itemLines(item: BotItem): string[] {
   const question = item.question
   const lines = [`  ${item.number}  ${item.title}`]
-  if (question) {
-    lines.push(`      asks: ${question.gist ?? question.text.split('\n')[0]}`)
+  // An ask-only question (no --comment) has no gist and an empty first line; its `?` lines below
+  // already say what it asks, so no blank "asks:" line.
+  const asks = question && (question.gist || question.text.split('\n')[0])
+  if (asks) {
+    lines.push(`      asks: ${asks}`)
   }
   lines.push(...decisionLines(item))
   return lines
@@ -71,5 +79,5 @@ export function formatBotNeedsYou(view: BotNeedsYouView): string {
     `${entry.botName} (${avatarWords(entry.avatar)}) — ${entry.items.length} needs you`,
     ...entry.items.flatMap((item) => itemLines(item))
   ])
-  return [...rows, '', `Total: ${view.total}`].join('\n')
+  return [...rows, '', `Total: ${view.total}${view.truncated ? '+' : ''}`].join('\n')
 }
