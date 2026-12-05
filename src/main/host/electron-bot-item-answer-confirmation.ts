@@ -1,16 +1,10 @@
 import { BrowserWindow } from 'electron'
 import { translateMain } from '../i18n/main-i18n'
+import type { BotItemAnswerConfirmationText } from '../runtime/construction/runtime-desktop-surface'
 import {
   canConfirmInWindow,
   confirmPluginAction
 } from '../plugins/consent/plugin-action-confirmation'
-
-export type BotItemAnswerConfirmationText = {
-  bot: string
-  item: string
-  question: string
-  option: string
-}
 
 const FIELD_MAX = 300
 
@@ -20,16 +14,22 @@ function excerpt(text: string): string {
 }
 
 /** A window the person can see: a sheet on a hidden one would wait, unseen. */
-export function visibleConfirmationWindow(): BrowserWindow | null {
+function visibleConfirmationWindow(): BrowserWindow | null {
   const windows = BrowserWindow.getAllWindows().filter(canConfirmInWindow)
   return windows.find((window) => window.isFocused()) ?? windows[0] ?? null
 }
 
 /** The wording is Orca's, from the stored item; whoever proposed the answer supplies none of it. */
-export async function confirmBotItemAnswer(
-  window: BrowserWindow,
-  text: BotItemAnswerConfirmationText
-): Promise<boolean> {
+export const electronBotItemAnswerConfirmation = {
+  canConfirmBotItemAnswer: (): boolean => visibleConfirmationWindow() !== null,
+  confirmBotItemAnswer
+}
+
+async function confirmBotItemAnswer(text: BotItemAnswerConfirmationText): Promise<boolean> {
+  const window = visibleConfirmationWindow()
+  if (!window) {
+    return false
+  }
   const values = {
     bot: excerpt(text.bot),
     item: excerpt(text.item),

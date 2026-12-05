@@ -21,7 +21,19 @@ export type DesktopNotificationSound = {
   volume: number
 }
 
+/** What Orca's own confirmation window says; the wording comes from the stored item, never the caller. */
+export type BotItemAnswerConfirmationText = {
+  bot: string
+  item: string
+  question: string
+  option: string
+}
+
 export type RuntimeDesktopSurface = {
+  /** Whether a window the person can see could ask them now. Absent where there is no desktop. */
+  canConfirmBotItemAnswer?(): boolean
+  /** Asks the person in a native window (Cancel by default); true only on their click. */
+  confirmBotItemAnswer?(text: BotItemAnswerConfirmationText): Promise<boolean>
   /** Headless hosts retain the formatter's English defaults. */
   translateNotification?(key: string, fallback: string, values?: Record<string, unknown>): string
   /** This machine's own idle state; undefined is unknown. Absent on hosts with no desktop. */
