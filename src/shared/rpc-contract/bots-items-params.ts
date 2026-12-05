@@ -6,7 +6,7 @@ import {
   BOT_ITEM_STATUSES
 } from '../bots/bot-items'
 import { BOT_ITEM_ACTIVITY_MARKS_PER_CALL } from '../bots/bot-item-activity-marks'
-import { BotItemAskSchema } from '../bots/bot-item-ask'
+import { BOT_ITEM_ASK_LIMITS, BotItemAskSchema } from '../bots/bot-item-ask'
 import { AGENT_SESSION_MESSAGE_IMAGE_MAX_COUNT } from '../agent-session/agent-session-attachments'
 import {
   MAX_SKILL_REFS,
@@ -193,6 +193,16 @@ export const BotItemsOwnerComment = lazyZodSchema(() =>
       skipped: z.array(z.number().int().min(0).max(99)).min(1).max(100).optional()
     })
     .refine((value) => value.text.trim() || value.images?.length, 'Missing text')
+)
+
+/** Proposes an answer: nothing is written until the owner confirms it in Orca's own window. `option` is
+ *  the 1-based quick reply of the item's open question; `question` the event id it must still be. */
+export const BotItemsAnswerRequest = lazyZodSchema(() =>
+  z.object({
+    item: Item,
+    option: z.number().int().min(1).max(BOT_ITEM_ASK_LIMITS.options),
+    question: OptionalString
+  })
 )
 
 /** One status for one or many items; Cancel may carry a reason, Waiting needs a note, Needs you may

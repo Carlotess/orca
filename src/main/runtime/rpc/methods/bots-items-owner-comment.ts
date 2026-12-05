@@ -22,24 +22,33 @@ export const BOT_ITEM_OWNER_COMMENT_METHOD = defineMethod({
   params: BotItemsOwnerComment,
   handler: async (params, context) => {
     const actor = botItemOwnerActor(context)
-    const { botItems } = context.runtime
-    const store = botItems.store()
-    const item = await resolveItem(store, params.item)
-    const eventId = await postOwnerComment(store, item, params, context, actor)
-    botItems.changed([item])
-    // The comment is stored and its mail owed: the reply never waits on the chat taking it.
-    void botItems
-      .sendOwedMail()
-      .catch((error: unknown) => console.warn('[bots] items: mailing a comment failed', error))
-    return { eventId: eventId === null ? null : botItemEventId(eventId) }
+    return ownerCommentAndNotify(params, context, actor)
   }
 })
+
+/** The owner's comment, stored and its mail owed; `actor` is already the owner's, however it was proven. */
+export async function ownerCommentAndNotify(
+  params: z.output<typeof BotItemsOwnerComment>,
+  context: Pick<RpcContext, 'runtime' | 'caller'>,
+  actor: BotItemOwnerActor
+): Promise<{ eventId: string | null }> {
+  const { botItems } = context.runtime
+  const store = botItems.store()
+  const item = await resolveItem(store, params.item)
+  const eventId = await postOwnerComment(store, item, params, context, actor)
+  botItems.changed([item])
+  // The comment is stored and its mail owed: the reply never waits on the chat taking it.
+  void botItems
+    .sendOwedMail()
+    .catch((error: unknown) => console.warn('[bots] items: mailing a comment failed', error))
+  return { eventId: eventId === null ? null : botItemEventId(eventId) }
+}
 
 async function postOwnerComment(
   store: BotItemsRemote,
   item: BotItemRecord,
   params: z.output<typeof BotItemsOwnerComment>,
-  { runtime, caller }: RpcContext,
+  { runtime, caller }: Pick<RpcContext, 'runtime' | 'caller'>,
   actor: BotItemOwnerActor
 ): Promise<number | null> {
   const hasAttachments =

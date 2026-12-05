@@ -28593,6 +28593,12 @@
     "terminalUnverifiable": "Orca couldn't check whether the WSL distro {{distro}} is running, so it didn't start this terminal. Start the distro, then try again."
   },
   "bots": {
+    "answerConfirmation": {
+      "message": "Answer “{{option}}” for you?",
+      "detail": "Bot: {{bot}}\nItem: {{item}}\nQuestion: {{question}}\n\nOrca will send “{{option}}” as your answer. Someone asked for this from the command line; if you did not, cancel.",
+      "confirm": "Answer",
+      "cancel": "Cancel"
+    },
     "row": {
       "deleteTitle": "Delete {{name}}?",
       "deleteDescription": "Its folder stays at {{path}}, with its soul and memory.",
