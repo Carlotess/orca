@@ -28582,7 +28582,11 @@
   "bots": {
     "answerConfirmation": {
       "message": "¿Responder “{{option}}” por vos?",
-      "detail": "Bot: {{bot}}\nAsunto: {{item}}\nPregunta: {{question}}\n\nOrca enviará “{{option}}” como tu respuesta. Alguien lo pidió desde la línea de comandos; si no fuiste vos, cancelá.",
+      "detail": "Bot: {{bot}}\nAsunto: {{item}}\nPregunta: {{question}}\n\nOrca enviará “{{option}}” como tu respuesta. Si no lo esperabas, cancelá.",
+      "originLocalCli": "Pedido por: la CLI local",
+      "originPairedDevice": "Pedido por: un dispositivo emparejado",
+      "originTerminal": "Pedido desde la terminal",
+      "keyHint": "Enter responde, Esc cancela",
       "confirm": "Responder",
       "cancel": "Cancelar"
     },

@@ -22,7 +22,11 @@ export type DesktopNotificationSound = {
 }
 
 /** What Orca's own confirmation window says; the wording comes from the stored item, never the caller. */
+/** Who asked, as the server knows it from the connection; never text the caller supplied. */
+export type BotItemAnswerOrigin = 'local-cli' | 'paired-device' | 'terminal'
+
 export type BotItemAnswerConfirmationText = {
+  origin: BotItemAnswerOrigin
   bot: string
   item: string
   question: string
@@ -32,7 +36,7 @@ export type BotItemAnswerConfirmationText = {
 export type RuntimeDesktopSurface = {
   /** Whether a window the person can see could ask them now. Absent where there is no desktop. */
   canConfirmBotItemAnswer?(): boolean
-  /** Asks the person in a native window (Cancel by default); true only on their click. */
+  /** Asks the person in Orca's own window (Cancel by default; Enter answers, Escape cancels); true only on their click. */
   confirmBotItemAnswer?(text: BotItemAnswerConfirmationText): Promise<boolean>
   /** Headless hosts retain the formatter's English defaults. */
   translateNotification?(key: string, fallback: string, values?: Record<string, unknown>): string

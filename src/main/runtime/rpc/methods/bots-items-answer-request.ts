@@ -12,10 +12,11 @@ import { botItemAnswerProposals } from '../../../bots/bot-item-answer-proposals'
 import type { BotItemRecord } from '../../../bots/bot-items-schema'
 import {
   getRuntimeDesktopSurface,
-  type BotItemAnswerConfirmationText
+  type BotItemAnswerConfirmationText,
+  type BotItemAnswerOrigin
 } from '../../construction/runtime-desktop-surface'
 import { defineMethod, type RpcContext } from '../core'
-import { DESKTOP_RPC_CALLER } from '../callers/rpc-caller-identity'
+import { DESKTOP_RPC_CALLER, type RpcCallerIdentity } from '../callers/rpc-caller-identity'
 import { ownerCommentAndNotify } from './bots-items-owner-comment'
 import { resolveItem } from './bots-items-write-support'
 
@@ -39,8 +40,15 @@ type Proposal = {
   confirmation: BotItemAnswerConfirmationText
 }
 
+function originOf(caller: RpcCallerIdentity | undefined): BotItemAnswerOrigin {
+  if (caller?.kind === 'local-cli') {
+    return 'local-cli'
+  }
+  return caller?.kind === 'paired-device' ? 'paired-device' : 'terminal'
+}
+
 async function proposalOf(
-  context: Pick<RpcContext, 'runtime'>,
+  context: Pick<RpcContext, 'runtime' | 'caller'>,
   params: { item: string; option: number; question?: string | undefined }
 ): Promise<Proposal> {
   const { runtime } = context
@@ -86,6 +94,7 @@ async function proposalOf(
     option: params.option,
     text,
     confirmation: {
+      origin: originOf(context.caller),
       bot: bot?.name ?? item.ownerBotId,
       item: `#${item.number} ${item.title}`,
       question: botItemQuestionLine(decision.question),
