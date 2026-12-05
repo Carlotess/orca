@@ -1,4 +1,4 @@
-import { BrowserWindow } from 'electron'
+import { BrowserWindow, nativeTheme } from 'electron'
 import { decideAnswerKey } from '../bots/bot-item-answer-key-gate'
 import { translateMain } from '../i18n/main-i18n'
 import type {
@@ -66,7 +66,9 @@ function confirmationHtml(text: BotItemAnswerConfirmationText): string {
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <style>
 :root{color-scheme:light dark;font:13px system-ui,sans-serif}
-body{margin:0;padding:18px 20px;display:flex;flex-direction:column;gap:10px;height:100vh;box-sizing:border-box;user-select:none}
+*{box-sizing:border-box}
+html{height:100%;margin:0;background:Canvas;color:CanvasText}
+body{margin:0;padding:18px 20px;display:flex;flex-direction:column;gap:10px;min-height:100%;overflow:hidden;background:Canvas;color:CanvasText;user-select:none}
 h1{font-size:15px;margin:0}
 p{margin:0;white-space:pre-wrap;word-break:break-word}
 .origin{font-weight:600}
@@ -102,6 +104,9 @@ function confirmBotItemAnswer(text: BotItemAnswerConfirmationText): Promise<bool
       show: false,
       width: 460,
       height: 280,
+      useContentSize: true,
+      transparent: false,
+      backgroundColor: nativeTheme.shouldUseDarkColors ? '#121212' : '#ffffff',
       resizable: false,
       minimizable: false,
       maximizable: false,
