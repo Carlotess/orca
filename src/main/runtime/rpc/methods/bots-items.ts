@@ -1,5 +1,6 @@
 // `bots.items.*`: a bot's items over RPC. Reads take `--bot` (whose list) or the calling chat's or
 // run's bot; writes live in bots-items-write-methods, the owner's panel in bots-items-owner-methods.
+import { BOT_ITEM_ANSWER_REQUEST_METHOD } from './bots-items-answer-request'
 import {
   BOT_ITEM_LIMITS,
   BOT_ITEM_OPEN_STATUSES,
@@ -285,6 +286,7 @@ const OWNER_REASSIGN = defineMethod({
 })
 
 export const BOT_ITEMS_METHODS = [
+  BOT_ITEM_ANSWER_REQUEST_METHOD,
   ...BOT_ITEMS_WRITE_METHODS,
   REASSIGN,
   ...BOT_ITEMS_OWNER_METHODS,

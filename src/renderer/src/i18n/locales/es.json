@@ -28580,6 +28580,12 @@
     "openDiff": "Abrir diff"
   },
   "bots": {
+    "answerConfirmation": {
+      "message": "¿Responder “{{option}}” por vos?",
+      "detail": "Bot: {{bot}}\nAsunto: {{item}}\nPregunta: {{question}}\n\nOrca enviará “{{option}}” como tu respuesta. Alguien lo pidió desde la línea de comandos; si no fuiste vos, cancelá.",
+      "confirm": "Responder",
+      "cancel": "Cancelar"
+    },
     "deepLink": {
       "missing": "Esa conversación no está abierta en este equipo.",
       "unreachable": "No se pudo conectar con {{hosts}}. Puede que el bot esté ahí. Vuelve a abrir el enlace cuando se restablezca la conexión.",

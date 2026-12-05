@@ -95,6 +95,18 @@ export const BOT_ITEM_COMMAND_SPECS: CommandSpec[] = [
     ]
   },
   {
+    path: ['bot', 'item', 'answer'],
+    hidden: true,
+    summary: "Propose a quick reply to an item's open question; the owner confirms it in Orca",
+    usage: 'orca bot item answer <id> --option <n> [--question <id>] [--json]',
+    allowedFlags: [...WRITE_FLAGS, 'id', 'option', 'question'],
+    positionalArgs: ['id'],
+    notes: [
+      'Nothing is answered by this command: Orca shows its own window with the question and the option (Cancel is the default), and answers as the owner only on a click. Needs Orca open and visible.',
+      '--option is the 1-based quick reply the question offers; --question is the question id (e41) the answer must still be for. One proposal waits at a time, with a short cooldown after it.'
+    ]
+  },
+  {
     path: ['bot', 'item', 'done'],
     hidden: true,
     summary: 'Close an item whose done-means is met',

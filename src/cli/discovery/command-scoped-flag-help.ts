@@ -22,6 +22,10 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
     comment: '--comment <text>       Add a comment with this change',
     'expected-version': '--expected-version <n> Only write if the item is still at this version'
   },
+  'bot item answer': {
+    option: '--option <n>          The 1-based quick reply to propose',
+    question: '--question <id>      The question id the answer must still be for'
+  },
   'bot item comment': { text: "--text <text>          The comment's text" },
   'bot item link': { ref: '--ref <ref>            A worker, PR, URL or file to link' },
   'bot item list': { cursor: '--cursor <c>           Cursor printed with the previous page' },

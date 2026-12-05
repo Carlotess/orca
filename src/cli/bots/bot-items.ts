@@ -178,6 +178,30 @@ export const BOT_ITEM_HANDLERS: Record<string, CommandHandler> = {
       ...attached
     })
   },
+  'bot item answer': async ({ flags, client, json }) => {
+    const option = getOptionalPositiveIntegerFlag(flags, 'option')
+    if (option === undefined) {
+      throw new RuntimeClientError(
+        'invalid_argument',
+        '--option takes the quick reply number, from 1'
+      )
+    }
+    const result = await callBots<{ status: string; question: string; option: string }>(
+      client,
+      'bots.items.answerRequest',
+      {
+        item: itemId(flags),
+        option,
+        ...optional('question', getOptionalStringFlag(flags, 'question'))
+      }
+    )
+    printResult(
+      result,
+      json,
+      ({ question, option: label }) =>
+        `Waiting for your confirmation in Orca: answer ${label} to question ${question}. Nothing is sent until you click.`
+    )
+  },
   'bot item done': async (ctx) => {
     const { flags, cwd } = ctx
     await write(ctx, 'bots.items.done', {
