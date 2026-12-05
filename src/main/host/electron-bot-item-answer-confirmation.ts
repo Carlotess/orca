@@ -47,11 +47,21 @@ function confirmationHtml(text: BotItemAnswerConfirmationText): string {
     question: excerpt(text.question),
     option: excerpt(text.option)
   }
-  const t = (key: string, fallback: string): string =>
-    escapeHtml(translateMain(`bots.answerConfirmation.${key}`, fallback, values))
-  const confirm = t('confirm', 'Answer')
-  const cancel = t('cancel', 'Cancel')
-  const hint = t('keyHint', 'Enter answers, Esc cancels')
+  const confirm = escapeHtml(translateMain('bots.answerConfirmation.confirm', 'Answer'))
+  const cancel = escapeHtml(translateMain('bots.answerConfirmation.cancel', 'Cancel'))
+  const hint = escapeHtml(
+    translateMain('bots.answerConfirmation.keyHint', 'Enter answers, Esc cancels')
+  )
+  const message = escapeHtml(
+    translateMain('bots.answerConfirmation.message', 'Answer “{{option}}” for you?', values)
+  )
+  const detail = escapeHtml(
+    translateMain(
+      'bots.answerConfirmation.detail',
+      'Bot: {{bot}}\nItem: {{item}}\nQuestion: {{question}}\n\nOrca will send “{{option}}” as your answer. If you did not expect this, cancel.',
+      values
+    )
+  )
   return `<!doctype html><html><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <style>
@@ -66,9 +76,9 @@ p{margin:0;white-space:pre-wrap;word-break:break-word}
 a{padding:6px 14px;border-radius:6px;border:1px solid currentColor;color:inherit;text-decoration:none}
 a.primary{background:Highlight;color:HighlightText;border-color:transparent}
 </style></head><body>
-<h1>${t('message', 'Answer “{{option}}” for you?')}</h1>
+<h1>${message}</h1>
 <p class="origin">${escapeHtml(originLine(text.origin))}</p>
-<p>${t('detail', 'Bot: {{bot}}\nItem: {{item}}\nQuestion: {{question}}\n\nOrca will send “{{option}}” as your answer. If you did not expect this, cancel.')}</p>
+<p>${detail}</p>
 <div class="row"><span class="muted">${hint}</span>
 <a href="${ACTION_SCHEME}cancel">${cancel}</a><a class="primary" href="${ACTION_SCHEME}confirm">${confirm}</a></div>
 </body></html>`
