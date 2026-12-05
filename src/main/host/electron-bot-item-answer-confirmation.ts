@@ -68,7 +68,7 @@ function confirmationHtml(text: BotItemAnswerConfirmationText): string {
 :root{color-scheme:light dark;font:13px system-ui,sans-serif}
 *{box-sizing:border-box}
 html{height:100%;margin:0;background:Canvas;color:CanvasText}
-body{margin:0;padding:18px 20px;display:flex;flex-direction:column;gap:10px;min-height:100%;overflow:hidden;background:Canvas;color:CanvasText;user-select:none}
+body{margin:0;padding:18px 20px;display:flex;flex-direction:column;gap:10px;min-height:100%;overflow-y:auto;background:Canvas;color:CanvasText;user-select:none}
 h1{font-size:15px;margin:0}
 p{margin:0;white-space:pre-wrap;word-break:break-word}
 .origin{font-weight:600}
