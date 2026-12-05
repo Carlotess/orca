@@ -5,8 +5,6 @@ import { botItemAnswerProposals } from '../../../bots/bot-item-answer-proposals'
 import { LOCAL_CLI_RPC_CALLER } from '../callers/rpc-caller-identity'
 import type { RpcContext } from '../core'
 
-vi.mock('electron', () => ({ BrowserWindow: { getAllWindows: () => [] }, dialog: {} }))
-
 const ASK = {
   questions: [
     {
@@ -25,7 +23,7 @@ function fixture(overrides: { questionEvent?: number; status?: string } = {}) {
     status: overrides.status ?? 'needs_you',
     questionEvent: overrides.questionEvent ?? 41
   }
-  const ownerComment = vi.fn(async () => ({ eventId: 99 }))
+  const ownerComment = vi.fn(async (..._args: unknown[]) => ({ eventId: 99 }))
   const store = {
     byNumber: async () => item,
     get: async () => item,
@@ -41,6 +39,7 @@ function fixture(overrides: { questionEvent?: number; status?: string } = {}) {
       sendOwedMail: async () => undefined
     }
   }
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a fake runtime with only what the method reads
   return { runtime: runtime as unknown as RpcContext['runtime'], ownerComment }
 }
 
@@ -48,7 +47,7 @@ function deps(
   confirmed: boolean
 ): BotItemAnswerRequestDeps & { confirm: ReturnType<typeof vi.fn> } {
   return {
-    window: () => ({}) as never,
+    canConfirm: () => true,
     confirm: vi.fn(async () => confirmed),
     audit: () => undefined
   }
@@ -70,14 +69,14 @@ describe('bots.items.answerRequest', () => {
       { item: '7', option: 2 },
       d
     )
-    expect(d.confirm.mock.calls[0]![1]).toMatchObject({
+    expect(d.confirm.mock.calls[0]![0]).toMatchObject({
       bot: 'Deployer',
       option: 'No',
       question: 'Deploy now?'
     })
     expect(await started.done).toBe('answered')
     expect(ownerComment).toHaveBeenCalledTimes(1)
-    const args = ownerComment.mock.calls[0] as unknown[]
+    const args = ownerComment.mock.calls[0]!
     expect(args[1]).toBe('No')
     expect(args[6]).toBe(41)
   })
@@ -140,7 +139,7 @@ describe('bots.items.answerRequest', () => {
       proposeBotItemAnswer(
         { runtime },
         { item: '7', option: 1 },
-        { ...deps(true), window: () => null }
+        { ...deps(true), canConfirm: () => false }
       )
     ).rejects.toThrow(/Open Orca/)
   })
@@ -149,7 +148,9 @@ describe('bots.items.answerRequest', () => {
     const { runtime, ownerComment } = fixture()
     await expect(
       BOT_ITEM_OWNER_COMMENT_METHOD.handler(
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a fake context with only what the gate reads
         { item: '7', text: 'Yes' } as never,
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a fake context with only what the gate reads
         { runtime, caller: LOCAL_CLI_RPC_CALLER } as RpcContext
       )
     ).rejects.toThrow(/Only your owner/)

@@ -4,6 +4,7 @@ import { readDesktopAwayState } from '../notifications/desktop-away-state'
 import { showDesktopNotification } from '../notifications/desktop-notification'
 import type { RuntimeDesktopSurface } from '../runtime/construction/runtime-desktop-surface'
 import { electronRendererWindows } from './electron-renderer-windows'
+import { electronBotItemAnswerConfirmation } from './electron-bot-item-answer-confirmation'
 import { translateMain } from '../i18n/main-i18n'
 import { encodeRepoIconPng } from './electron-repo-icon-png'
 import { fetchWithElectronManualRedirects } from './electron-manual-redirect-fetch'
@@ -15,6 +16,7 @@ import {
 } from './electron-notification-chosen-sound'
 
 export const electronRuntimeDesktopSurface: RuntimeDesktopSurface = {
+  ...electronBotItemAnswerConfirmation,
   translateNotification: translateMain,
   isAwayForMobileNotifications: () => readDesktopAwayState(powerMonitor),
   showNotification: ({ title, body, sound }) => {

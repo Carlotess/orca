@@ -9,28 +9,25 @@ import { botItemEventId } from '../../../../shared/bots/bot-items'
 import { BotItemsAnswerRequest } from '../../../../shared/rpc-contract/bots-items-params'
 import { BotItemError } from '../../../bots/bot-item-error'
 import { botItemAnswerProposals } from '../../../bots/bot-item-answer-proposals'
-import {
-  confirmBotItemAnswer,
-  visibleConfirmationWindow
-} from '../../../bots/bot-item-answer-confirmation'
 import type { BotItemRecord } from '../../../bots/bot-items-schema'
+import {
+  getRuntimeDesktopSurface,
+  type BotItemAnswerConfirmationText
+} from '../../construction/runtime-desktop-surface'
 import { defineMethod, type RpcContext } from '../core'
 import { DESKTOP_RPC_CALLER } from '../callers/rpc-caller-identity'
 import { ownerCommentAndNotify } from './bots-items-owner-comment'
 import { resolveItem } from './bots-items-write-support'
 
-type Window = ReturnType<typeof visibleConfirmationWindow>
-type Confirm = typeof confirmBotItemAnswer
-
 export type BotItemAnswerRequestDeps = {
-  window: () => Window
-  confirm: Confirm
+  canConfirm: () => boolean
+  confirm: (text: BotItemAnswerConfirmationText) => Promise<boolean>
   audit: (line: string) => void
 }
 
 const LIVE_DEPS: BotItemAnswerRequestDeps = {
-  window: visibleConfirmationWindow,
-  confirm: confirmBotItemAnswer,
+  canConfirm: () => getRuntimeDesktopSurface().canConfirmBotItemAnswer?.() === true,
+  confirm: async (text) => (await getRuntimeDesktopSurface().confirmBotItemAnswer?.(text)) === true,
   audit: (line) => console.info(`[bots] answer-request ${line}`)
 }
 
@@ -39,7 +36,7 @@ type Proposal = {
   questionId: string
   option: number
   text: string
-  confirmation: Parameters<Confirm>[1]
+  confirmation: BotItemAnswerConfirmationText
 }
 
 async function proposalOf(
@@ -104,8 +101,7 @@ export async function proposeBotItemAnswer(
   deps: BotItemAnswerRequestDeps = LIVE_DEPS
 ): Promise<{ status: 'confirming'; question: string; option: string; done: Promise<string> }> {
   const proposal = await proposalOf(context, params)
-  const window = deps.window()
-  if (!window) {
+  if (!deps.canConfirm()) {
     deps.audit(`item=${proposal.item.number} refused: no visible window`)
     throw new BotItemError(
       'invalid_argument',
@@ -118,7 +114,7 @@ export async function proposeBotItemAnswer(
   )
   const done = (async () => {
     try {
-      if (!(await deps.confirm(window, proposal.confirmation))) {
+      if (!(await deps.confirm(proposal.confirmation))) {
         deps.audit(`item=${proposal.item.number} cancelled`)
         return 'cancelled'
       }
@@ -136,7 +132,9 @@ export async function proposeBotItemAnswer(
       deps.audit(`item=${proposal.item.number} confirmed and answered`)
       return 'answered'
     } catch (error) {
-      deps.audit(`item=${proposal.item.number} failed: ${(error as Error).message}`)
+      deps.audit(
+        `item=${proposal.item.number} failed: ${error instanceof Error ? error.message : String(error)}`
+      )
       return 'failed'
     } finally {
       botItemAnswerProposals.close()
