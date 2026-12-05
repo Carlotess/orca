@@ -28595,7 +28595,11 @@
   "bots": {
     "answerConfirmation": {
       "message": "Answer “{{option}}” for you?",
-      "detail": "Bot: {{bot}}\nItem: {{item}}\nQuestion: {{question}}\n\nOrca will send “{{option}}” as your answer. Someone asked for this from the command line; if you did not, cancel.",
+      "detail": "Bot: {{bot}}\nItem: {{item}}\nQuestion: {{question}}\n\nOrca will send “{{option}}” as your answer. If you did not expect this, cancel.",
+      "originLocalCli": "Requested by: the local CLI",
+      "originPairedDevice": "Requested by: a paired device",
+      "originTerminal": "Requested from the terminal",
+      "keyHint": "Enter answers, Esc cancels",
       "confirm": "Answer",
       "cancel": "Cancel"
     },
