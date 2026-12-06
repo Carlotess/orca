@@ -9,6 +9,10 @@ import { canConfirmInWindow } from '../plugins/consent/plugin-action-confirmatio
 
 const FIELD_MAX = 300
 const ACTION_SCHEME = 'orca-answer:'
+const DIALOG_WIDTH = 460
+const DIALOG_HEIGHT = 280
+// Hyprland floats a window only if it is mapped with a fixed size, so the resize waits for that.
+const WAYLAND_FLOAT_SETTLE_MS = 150
 
 function excerpt(text: string): string {
   const line = text.replace(/\s+/g, ' ').trim()
@@ -23,6 +27,29 @@ function escapeHtml(text: string): string {
 function visibleConfirmationWindow(): BrowserWindow | null {
   const windows = BrowserWindow.getAllWindows().filter(canConfirmInWindow)
   return windows.find((window) => window.isFocused()) ?? windows[0] ?? null
+}
+
+/**
+ * Wayland with a GTK text-scaling factor (devicePixelRatio 0.8125): Chromium draws a fixed-size window at ratio x its
+ * frame, leaving an empty margin. Unfixing the size and asking for size/ratio makes frame and drawing agree.
+ */
+async function fillFrameAtRenderScale(dialog: BrowserWindow): Promise<void> {
+  if (process.platform !== 'linux') {
+    return
+  }
+  // The page runs no script, so the ratio is read from an isolated world.
+  const ratio: unknown = await dialog.webContents.executeJavaScriptInIsolatedWorld(999, [
+    { code: 'window.devicePixelRatio' }
+  ])
+  if (typeof ratio !== 'number' || !(ratio > 0) || Math.abs(ratio - 1) < 0.01) {
+    return
+  }
+  await new Promise((resolve) => setTimeout(resolve, WAYLAND_FLOAT_SETTLE_MS))
+  if (dialog.isDestroyed()) {
+    return
+  }
+  dialog.setResizable(true)
+  dialog.setContentSize(Math.round(DIALOG_WIDTH / ratio), Math.round(DIALOG_HEIGHT / ratio))
 }
 
 function originLine(origin: BotItemAnswerOrigin): string {
@@ -102,8 +129,8 @@ function confirmBotItemAnswer(text: BotItemAnswerConfirmationText): Promise<bool
       parent,
       modal: true,
       show: false,
-      width: 460,
-      height: 280,
+      width: DIALOG_WIDTH,
+      height: DIALOG_HEIGHT,
       useContentSize: true,
       transparent: false,
       backgroundColor: nativeTheme.shouldUseDarkColors ? '#121212' : '#ffffff',
@@ -167,6 +194,7 @@ function confirmBotItemAnswer(text: BotItemAnswerConfirmationText): Promise<bool
     dialog.once('ready-to-show', () => {
       shownAt = Date.now()
       dialog.show()
+      void fillFrameAtRenderScale(dialog).catch(() => {})
     })
     void dialog
       .loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(confirmationHtml(text))}`)
