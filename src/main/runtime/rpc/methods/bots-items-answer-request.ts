@@ -160,6 +160,8 @@ export async function proposeBotItemAnswer(
 export const BOT_ITEM_ANSWER_REQUEST_METHOD = defineMethod({
   name: 'bots.items.answerRequest',
   permission: 'workspace',
+  // A teammate on a shared agent must never put a confirmation on the owner's screen.
+  share: 'not-shared',
   params: BotItemsAnswerRequest,
   handler: async (params, context) => {
     const { done: _done, ...started } = await proposeBotItemAnswer(context, params)
