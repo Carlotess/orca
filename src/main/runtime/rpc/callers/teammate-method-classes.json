@@ -766,6 +766,7 @@
     "bots.import.plan",
     "bots.import.sources",
     "bots.items.add",
+    "bots.items.answerRequest",
     "bots.items.cancel",
     "bots.items.comment",
     "bots.items.done",
